@@ -20,7 +20,10 @@ the script is bound to:
 SBS in-class uploads/<upload id>/<系級>_<姓名>/<系級>_<姓名>_<label>_<yyyyMMdd-HHmmss>.jpg
 ```
 
-Labels are `<Technique>_<word>` for the per-word photos and `extra-<n>` for added photos.
+Labels are `<Technique>_<word>` for the per-word photos, `worksheet` for an image the page
+draws from the typed fields (name, student number, 系級, technique, the five observations;
+added once any observation is filled in), and `extra-<n>` for added photos. Submission is
+this upload only; students do not hand in a PDF on NTU COOL (decided 2026-12-08).
 The endpoint URL is the `UPLOAD_URL` constant near the end of each page's script; with an
 empty URL the page reports that upload is not open yet.
 
