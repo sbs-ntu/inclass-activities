@@ -54,6 +54,13 @@ Version: New version) so the URL stays the same.
 The endpoint accepts posts from anyone who has the URL. After the collection window,
 archive the deployment (Manage deployments → Archive) or set `UPLOAD_URL` back to `''`.
 
+## Editing and publishing
+
+`main` is the published site. Pull requests opened from a branch of this repository
+(for example the `codex/…` branches of Codex cloud) are squash-merged as soon as they are
+opened by `.github/workflows/auto-merge.yml`, and Pages updates about a minute later.
+Draft pull requests and pull requests from forks wait for a manual merge.
+
 ## Adding an activity
 
 Copy an activity folder, give it a new upload id (`ACTIVITY` constant, letters, digits,

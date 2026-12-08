@@ -1,0 +1,23 @@
+# Merge pull requests opened from branches of this repository (for example the
+# codex/... branches that Codex cloud pushes) as soon as they are opened, so the
+# GitHub Pages site updates without a manual merge. Pull requests from forks are
+# left for review: only accounts with write access can push branches here.
+name: Auto-merge
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Squash-merge and delete the branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --squash --delete-branch
