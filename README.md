@@ -1,6 +1,6 @@
 # In-class activities
 
-Worksheets for in-class exercises, served on GitHub Pages at
+Worksheets for in-class exercises of Speech Behaviors and Speech Sciences, served on GitHub Pages at
 <https://sbs-ntu.github.io/inclass-activities/>. Each activity is a self-contained
 `index.html` in its own folder.
 
