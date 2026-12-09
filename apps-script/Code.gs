@@ -19,11 +19,13 @@
  *       <dept-year>_<name>/
  *         <dept-year>_<name>_<label>_<yyyyMMdd-HHmmss>.jpg
  *
- * and each photo gets one row in the bound sheet.
+ * and each photo gets one row in the bound sheet's first tab. Typed worksheet answers are
+ * stored as plain text, one row per submission, in a tab named after the activity.
  *
- * The page sends one photo per POST request with a text/plain JSON body
- * (no CORS preflight):
- *   { activity, name, dept, label, mimeType, data (base64, no data: prefix) }
+ * The page sends one POST per item with a text/plain JSON body (no CORS preflight):
+ *   photo:     { activity, name, dept, label, mimeType, data (base64, no data: prefix) }
+ *   worksheet: { kind: 'worksheet', activity, name, dept, studentId, technique,
+ *                words: [...], answers: [...] }
  */
 
 const ROOT_FOLDER_NAME = 'SBS in-class uploads';
@@ -47,6 +49,7 @@ function doPost(e) {
     const label = clean_(d.label || 'photo', 40);
     if (!/^[A-Za-z0-9_-]+$/.test(activity)) throw new Error('Invalid activity.');
     if (!name || !dept) throw new Error('Name and department/year are required.');
+    if (d.kind === 'worksheet') return json_(saveWorksheet_(activity, name, dept, d));
     if (ALLOWED_TYPES.indexOf(d.mimeType) < 0) throw new Error('Only image files are accepted.');
     const bytes = Utilities.base64Decode(String(d.data || ''));
     if (!bytes.length) throw new Error('Empty file.');
@@ -64,7 +67,7 @@ function doPost(e) {
       const target = folder_(folder_(root, activity), person);
       file = Drive.Files.create({ name: fileName, parents: [target] }, Utilities.newBlob(bytes, d.mimeType, fileName));
       const url = 'https://drive.google.com/file/d/' + file.id + '/view';
-      log_().appendRow([new Date(), activity, name, dept, label, fileName, bytes.length, url]);
+      log_().appendRow([new Date(), activity, name, dept, label, fileName, bytes.length, url].map(cell_));
     } finally {
       lock.releaseLock();
     }
@@ -72,6 +75,32 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String((err && err.message) || err) });
   }
+}
+
+/** One row of typed answers in the tab named after the activity, created on first use. */
+function saveWorksheet_(activity, name, dept, d) {
+  const words = (Array.isArray(d.words) ? d.words : []).slice(0, 20).map(w => clean_(w, 40));
+  const answers = (Array.isArray(d.answers) ? d.answers : []).slice(0, 20).map(a => String(a || '').slice(0, 5000));
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName(activity);
+    if (!sheet) {
+      sheet = ss.insertSheet(activity, ss.getNumSheets());
+      sheet.appendRow(['Time', 'Name', 'Department/year', 'Student number', 'Technique'].concat(words));
+      sheet.setFrozenRows(1);
+    }
+    sheet.appendRow([new Date(), name, dept, clean_(d.studentId, 30), clean_(d.technique, 30)].concat(answers).map(cell_));
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, file: 'worksheet' };
+}
+
+/** Keep typed text from being read as a spreadsheet formula. */
+function cell_(value) {
+  return typeof value === 'string' && /^[=+\-@]/.test(value) ? "'" + value : value;
 }
 
 /** Strip path separators and control characters; collapse whitespace. */
