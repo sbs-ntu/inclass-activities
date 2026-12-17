@@ -82,7 +82,7 @@ async function start() {
     </section>
     <section id="ballot">
       <h2>匿名投票 · ${phase("vote")}</h2><button type="button" id="refresh-status">更新開放狀態</button>
-      <p>請選出三組，每組一票，請自行跳過自己的組別。可以依你剛才記下的分數來選。</p>
+      <p>請選出三個不同組別，可以投自己的組別</p>
       <p id="count" aria-live="polite"></p>
       <div id="choices"></div>
     </section>

@@ -434,7 +434,7 @@ function overview(el) {
 function settings(el) {
   const p = s.settings;
   const policy = s.serialMode
-    ? "<p>每份選票固定三組，學生自行跳過自己的組別。</p>"
+    ? "<p>每人等權，每份選票須選三個不同組別，可以投自己的組別。</p>"
     : `<p>收票後票數與自投規則鎖定。</p>
        <label>每人恰投 <input id="vote-count" type="number" required min="1" max="8" value="${p.count}"> 組</label>
        <label class="card"><input type="checkbox" id="self" ${p.self ? "checked" : ""}>可投自己組</label>`;
