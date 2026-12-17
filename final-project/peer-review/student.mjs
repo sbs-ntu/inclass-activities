@@ -109,7 +109,8 @@ async function start() {
       <p id="login-label">${canVote || canPeer ? "請輸入老師或助教發放的一次性序號。" : "目前無法送出。"} </p>
       <div class="row">
         <a id="verify" class="action" target="_blank" rel="noopener noreferrer" hidden>輸入一次性序號</a>
-        <button id="submit" class="primary" type="button" disabled>確認送出一份</button>
+        <button id="submit" class="primary" type="button" aria-describedby="vote-receipt-hint" disabled>確認送出一份</button>
+        <p id="vote-receipt-hint">看到「已收到匿名選票」才算完成。如果沒收到確認，請留在原分頁，用原選項重試。</p>
       </div>
     </section>`;
   const button = document.querySelector("#submit");
