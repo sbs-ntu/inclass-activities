@@ -182,6 +182,7 @@ function handle(s, q, role, digest) {
     grades: s.grades,
     rev: s.rev,
     awards: s.awards,
+    serialMode: !!s.serialPoll,
     ...results(s),
   });
   if (action === "staff.bootstrap") return read(view());
@@ -215,6 +216,7 @@ function handle(s, q, role, digest) {
         !s.votes.length || (count === p.count && self === p.self),
         "LOCKED",
       );
+      if (s.serialPoll) check(count === 3 && self === p.self, "LOCKED");
       if (vote !== "closed") s.awards = [];
       change = { vote, peer, count, self, cap, round };
       Object.assign(p, change);
@@ -304,6 +306,10 @@ function errorCode(e) {
     "AWARDS",
     "BUSY",
     "FULL",
+    "INVALID_SERIAL",
+    "ALREADY_ISSUED",
+    "SUBMITTED",
+    "TICKET",
   ].includes(e?.message)
     ? e.message
     : "SERVER";

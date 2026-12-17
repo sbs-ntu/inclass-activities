@@ -243,14 +243,14 @@ function dashboard() {
   if (!actor) return;
   $("nav").innerHTML =
     join(
-      ["逐組評分", "投票與獎項", "回饋與調整", "成績總表", "開放設定"],
+      ["逐組評分", "投票與獎項", "成績總表", "開放設定"],
       (x, i) => `<button class="${tab === i ? "on" : ""}">${x}</button>`,
     ) + "<button>↻ 更新資料</button>";
   all("nav button").forEach(
     (b, i) =>
       (b.onclick = () => {
         if (!guard()) return;
-        if (i === 5) return start();
+        if (i === 4) return start();
         tab = i;
         dirty = false;
         dashboard();
@@ -273,7 +273,7 @@ function dashboard() {
   }
   let panel = document.createElement("section");
   $("#work").append(panel);
-  [grade, awards, peer, overview, settings][tab](panel);
+  [grade, awards, overview, settings][tab](panel);
 }
 function grade(el) {
   let old = s.grades[actor][group] || {};
@@ -330,11 +330,18 @@ function awards(el) {
     e.preventDefault();
     if (confirm("確認套用選定獎項？")) save("awards", selected());
   };
+  const feedback = document.createElement("div");
+  feedback.innerHTML = `<h2>全班匿名短答</h2>${s.settings.peer !== "closed"
+    ? "<p>短答截止後顯示原文。</p>"
+    : s.feedback.length
+      ? join(s.feedback, (entry) => `<blockquote>${esc(entry.note)}</blockquote>`)
+      : "<p>目前沒有匿名短答。</p>"}`;
+  el.append(feedback);
+
 }
-function peer(el) {
-  const notes = s.feedback.filter((r) => r.group === group);
+function adjustments(el) {
   el.innerHTML =
-    `<h2>本組匿名回饋</h2>${s.settings.peer !== "closed" ? "<p>截止後才顯示回饋。</p>" : notes.length ? join(notes, (r) => `<blockquote>${esc(r.note)}</blockquote>`) : "<p>本組沒有填寫回饋。</p>"}<p>請將回饋視為個人陳述。若有分工爭議，請先查證再決定是否調整成績。</p><h2>個人成績調整</h2><p>回饋不會自動扣分。請逐人儲存，無調整也請確認 0。</p>` +
+    "<h2>本組個人成績調整</h2><p>請逐人儲存，無調整也請確認 0。</p>" +
     join(
       s.rows.filter((x) => x.group === group),
       (r) =>
@@ -419,10 +426,14 @@ function overview(el) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   };
+  const panel = document.createElement("div");
+  el.append(panel);
+  adjustments(panel);
+
 }
 function settings(el) {
   let p = s.settings;
-  el.innerHTML = `<form><h2>收件與計分政策</h2><div class="grid">${join(Object.keys(labels), (k) => `<label>${labels[k]}<select id="${k}">${join(Object.keys(phases), (v) => option(v, phases[v], p[k]))}</select></label>`)}</div><p>收票後票數與自投規則鎖定。重新開放或改回尚未開放會取消獎項。封頂及取整會重算個人成績。</p><label>每人恰投 <input type="number" required min="1" max="8" value="${p.count}"> 組</label>${join(["self", "cap", "round"], (k, i) => `<label class="card"><input type="checkbox" id="${k}" ${p[k] ? "checked" : ""}>${["可投自己組", "個人成績封頂 100", "個人成績四捨五入至整數"][i]}</label>`)}<button class="primary">套用設定</button></form>`;
+  el.innerHTML = `<form><h2>收件與計分政策</h2><div class="grid">${join(Object.keys(labels), (k) => `<label>${labels[k]}<select id="${k}">${join(Object.keys(phases), (v) => option(v, phases[v], p[k]))}</select></label>`)}</div><p>${s.serialMode ? "每份選票固定三組，學生自行跳過自己的組別。" : "收票後票數與自投規則鎖定。"}重新開放或改回尚未開放會取消獎項。封頂及取整會重算個人成績。</p><label>每人恰投 <input type="number" required min="1" max="8" value="${p.count}" ${s.serialMode ? "disabled" : ""}> 組</label>${join(["self", "cap", "round"], (k, i) => `<label class="card" ${s.serialMode && k === "self" ? "hidden" : ""}><input type="checkbox" id="${k}" ${p[k] ? "checked" : ""}>${["可投自己組", "個人成績封頂 100", "個人成績四捨五入至整數"][i]}</label>`)}<button class="primary">套用設定</button></form>`;
   $("form").onsubmit = (e) => {
     e.preventDefault();
     if (confirm("確認變更收件狀態及計分政策？"))
