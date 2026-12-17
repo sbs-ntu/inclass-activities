@@ -32,7 +32,7 @@ const errors = {
   CLOSED: "目前未開放，請更新狀態。",
   DUPLICATE: "原內容已收件，無法變更。",
   STALE: "另一位評分者已儲存異動。請先複製未存內容，再更新資料。",
-  LOCKED: "已有選票，不能更改票數或自投規則。",
+  LOCKED: "目前的票數或自投規則已鎖定，請更新資料後再試。",
   AWARDS: "請截止投票並依排名選足前三組。",
 };
 let s,
@@ -432,16 +432,29 @@ function overview(el) {
 
 }
 function settings(el) {
-  let p = s.settings;
-  el.innerHTML = `<form><h2>收件與計分政策</h2><div class="grid">${join(Object.keys(labels), (k) => `<label>${labels[k]}<select id="${k}">${join(Object.keys(phases), (v) => option(v, phases[v], p[k]))}</select></label>`)}</div><p>${s.serialMode ? "每份選票固定三組，學生自行跳過自己的組別。" : "收票後票數與自投規則鎖定。"}重新開放或改回尚未開放會取消獎項。封頂及取整會重算個人成績。</p><label>每人恰投 <input type="number" required min="1" max="8" value="${p.count}" ${s.serialMode ? "disabled" : ""}> 組</label>${join(["self", "cap", "round"], (k, i) => `<label class="card" ${s.serialMode && k === "self" ? "hidden" : ""}><input type="checkbox" id="${k}" ${p[k] ? "checked" : ""}>${["可投自己組", "個人成績封頂 100", "個人成績四捨五入至整數"][i]}</label>`)}<button class="primary">套用設定</button></form>`;
+  const p = s.settings;
+  const policy = s.serialMode
+    ? "<p>每份選票固定三組，學生自行跳過自己的組別。</p>"
+    : `<p>收票後票數與自投規則鎖定。</p>
+       <label>每人恰投 <input id="vote-count" type="number" required min="1" max="8" value="${p.count}"> 組</label>
+       <label class="card"><input type="checkbox" id="self" ${p.self ? "checked" : ""}>可投自己組</label>`;
+  el.innerHTML = `<form>
+    <h2>收件與計分政策</h2>
+    <div class="grid">${join(Object.keys(labels), (k) => `<label>${labels[k]}<select id="${k}">${join(Object.keys(phases), (v) => option(v, phases[v], p[k]))}</select></label>`)}</div>
+    ${policy}
+    <p>重新開放或改回尚未開放會取消獎項。封頂及取整會重算個人成績。</p>
+    <label class="card"><input type="checkbox" id="cap" ${p.cap ? "checked" : ""}>個人成績封頂 100</label>
+    <label class="card"><input type="checkbox" id="round" ${p.round ? "checked" : ""}>個人成績四捨五入至整數</label>
+    <button class="primary">套用設定</button>
+  </form>`;
   $("form").onsubmit = (e) => {
     e.preventDefault();
     if (confirm("確認變更收件狀態及計分政策？"))
       save("settings", {
         vote: $("#vote").value,
         peer: $("#peer").value,
-        count: +$("input").value,
-        self: $("#self").checked,
+        count: s.serialMode ? p.count : $("#vote-count").valueAsNumber,
+        self: s.serialMode ? p.self : $("#self").checked,
         cap: $("#cap").checked,
         round: $("#round").checked,
       });
