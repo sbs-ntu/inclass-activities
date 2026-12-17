@@ -1,0 +1,193 @@
+[
+  {
+    "order": 1,
+    "id": "G01",
+    "title": "母音的色彩",
+    "members": [
+      {
+        "id": "7de20e664d79a71ac870260fc513c7e8",
+        "name": "示範同學 1A"
+      },
+      {
+        "id": "9d6944344084eb0a8e5ac696f9aa1bd7",
+        "name": "示範同學 1B"
+      }
+    ]
+  },
+  {
+    "order": 2,
+    "id": "G02",
+    "title": "聲音與距離",
+    "members": [
+      {
+        "id": "22bc01aa4830d3e40d20e90bc3e15751",
+        "name": "示範同學 2A"
+      },
+      {
+        "id": "3acac75dd1a4f7a6b3eb7876e96e4359",
+        "name": "示範同學 2B"
+      },
+      {
+        "id": "98d97e0b2345a642f5929b5d13fbd513",
+        "name": "示範同學 2C"
+      }
+    ]
+  },
+  {
+    "order": 3,
+    "id": "G03",
+    "title": "語速如何改變節奏",
+    "members": [
+      {
+        "id": "11d49301744efc7de688fa30fc1b95a5",
+        "name": "示範同學 3A"
+      },
+      {
+        "id": "6769698d23c98ffaffecf68b4e44d53c",
+        "name": "示範同學 3B"
+      },
+      {
+        "id": "bcd3f25e23b268444ec01734ccede33c",
+        "name": "示範同學 3C"
+      }
+    ]
+  },
+  {
+    "order": 4,
+    "id": "G04",
+    "title": "探索鼻音共鳴",
+    "members": [
+      {
+        "id": "c847d08f99d9a8a6fe7599a1bbbef314",
+        "name": "示範同學 4A"
+      },
+      {
+        "id": "e36d069871b8cb2149155622c731fb12",
+        "name": "示範同學 4B"
+      },
+      {
+        "id": "653ee63b2dcbcae267da997fc7f6f593",
+        "name": "示範同學 4C"
+      },
+      {
+        "id": "2790f58d7a0703a9489ad24391ea6229",
+        "name": "示範同學 4D"
+      }
+    ]
+  },
+  {
+    "order": 5,
+    "id": "G05",
+    "title": "聲調與旋律",
+    "members": [
+      {
+        "id": "41d8686c617be104379b41dc3cc83fdf",
+        "name": "示範同學 5A"
+      },
+      {
+        "id": "51358f6e1da733c687c8bb897fea1d76",
+        "name": "示範同學 5B"
+      },
+      {
+        "id": "ac8e82d3b808e08c27361e7b99b2bb1e",
+        "name": "示範同學 5C"
+      },
+      {
+        "id": "5ff7b375f86173baf66d74fa3172b880",
+        "name": "示範同學 5D"
+      }
+    ]
+  },
+  {
+    "order": 6,
+    "id": "G06",
+    "title": "聲帶振動模型",
+    "members": [
+      {
+        "id": "5a42a6bf57f15c4a46a0cb4dd6dd4317",
+        "name": "示範同學 6A"
+      },
+      {
+        "id": "8ac8b41e903e9ab0b45bbe589ee109e3",
+        "name": "示範同學 6B"
+      },
+      {
+        "id": "197f47ad52c6f1c1731eeb1e48642805",
+        "name": "示範同學 6C"
+      },
+      {
+        "id": "e81f6415f4143a2f9dbc255a75a7bfd8",
+        "name": "示範同學 6D"
+      }
+    ]
+  },
+  {
+    "order": 7,
+    "id": "G07",
+    "title": "雙語語調比較",
+    "members": [
+      {
+        "id": "aef2c5bb72f79a058d0decd273e758ff",
+        "name": "示範同學 7A"
+      },
+      {
+        "id": "4d73dd841c233d746b9f9b44f29c2c36",
+        "name": "示範同學 7B"
+      },
+      {
+        "id": "7c2e043197375386a20c8c3ea6108cee",
+        "name": "示範同學 7C"
+      },
+      {
+        "id": "7d1bbf045cf1009eebfeefbe501611e5",
+        "name": "示範同學 7D"
+      }
+    ]
+  },
+  {
+    "order": 8,
+    "id": "G08",
+    "title": "口腔模型設計",
+    "members": [
+      {
+        "id": "047142c081c2b73b691e308857115774",
+        "name": "示範同學 8A"
+      },
+      {
+        "id": "a10f9e06ff6a74739f1ae569bf6086c0",
+        "name": "示範同學 8B"
+      },
+      {
+        "id": "95f5ce977b3e4bbe8fde74c771e8336b",
+        "name": "示範同學 8C"
+      },
+      {
+        "id": "4d93300615a9b10f383f160e71ac490f",
+        "name": "示範同學 8D"
+      }
+    ]
+  },
+  {
+    "order": 9,
+    "id": "G09",
+    "title": "停頓與感知",
+    "members": [
+      {
+        "id": "a05427626d6f5bdb3ec2e298219888aa",
+        "name": "示範同學 9A"
+      },
+      {
+        "id": "f18d8c4f081ea264a7b24deb86e99544",
+        "name": "示範同學 9B"
+      },
+      {
+        "id": "c2405399e2975b90d83d3f0228f23085",
+        "name": "示範同學 9C"
+      },
+      {
+        "id": "45e428ce349d58ac2ee8a2d4194c2e99",
+        "name": "示範同學 9D"
+      }
+    ]
+  }
+]
