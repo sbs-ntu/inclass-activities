@@ -47,6 +47,9 @@ const { chromium } = require("playwright-core"),
     await seed("student.peer", "<test>", "2");
     await p.setViewportSize({ width: 820, height: 1100 });
     await p.goto(base + "grading/#key=" + "b".repeat(32));
+    await p.locator("#actor").waitFor();
+    assert.equal(new URL(p.url()).hash, "");
+    await p.reload();
     await p.selectOption("#actor", "Willy");
     assert.equal(await p.getByRole("button", {name: "回饋與調整", exact:true}).count(),0);
     await p.selectOption("#track", "A");

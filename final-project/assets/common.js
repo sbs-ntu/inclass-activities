@@ -6,8 +6,19 @@ const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)],
   main = $("main"),
   statusBox = $("aside");
-const key = new URLSearchParams(location.hash.slice(1)).get("key");
-history.replaceState(null, "", location.pathname);
+const accessSession = staff ? "sbs-staff-2026-access" : "sbs-preview-2026-access";
+const incomingKey = new URLSearchParams(location.hash.slice(1)).get("key");
+let key = incomingKey;
+try {
+  if (incomingKey) {
+    sessionStorage.setItem(accessSession, incomingKey);
+    history.replaceState(null, "", location.pathname + location.search);
+  } else {
+    key = sessionStorage.getItem(accessSession);
+  }
+} catch {
+  // Keep the original link intact when the browser blocks session storage.
+}
 if (demo)
   $("header div").textContent = "本機演練　 /　 虛構名單 · 請勿輸入真實資料";
 const esc = (v) =>
@@ -74,6 +85,16 @@ async function api(action, fields, render, msg = "") {
       !r.data ||
       (["peer", "vote"].includes(action) && !r.data.receipt)
     ) {
+      if (action === "bootstrap" && r.error === "DENIED") {
+        key = null;
+        try { sessionStorage.removeItem(accessSession); } catch {}
+        main.innerHTML = "<section>這個連結已失效，請向授課團隊確認最新連結。</section>";
+        statusBox.textContent = "";
+        return;
+      }
+      if (action === "bootstrap" && !s) {
+        main.innerHTML = "<section>暫時無法載入，請稍後重新整理。</section>";
+      }
       statusBox.textContent = errors[r.error] || "未確認收件，請稍後重試。";
       return;
     }
@@ -82,6 +103,10 @@ async function api(action, fields, render, msg = "") {
     dirty = false;
   } catch {
     statusBox.textContent = "無法確認結果。請保留此頁，稍後以原內容重試。";
+    if (action === "bootstrap" && !s) {
+      main.innerHTML = "<section>暫時無法載入，請稍後重新整理。</section>";
+      statusBox.textContent = "";
+    }
   } finally {
     main.inert = false;
   }
@@ -102,6 +127,10 @@ if (
 )
   queueMicrotask(start);
 else if (key) statusBox.textContent = "尚未設定正式收件服務。";
+else main.innerHTML = staff
+  ? "<section>請使用授課團隊的教師端連結開啟本頁。</section>"
+  : "<section>請使用課程公告的學生端連結開啟本頁。</section>";
+
 // Separate retry nonces for voting and optional group feedback.
 let voted = false,
   reviewed = false;
@@ -461,5 +490,5 @@ function settings(el) {
   };
 }
 window.addEventListener("hashchange", () => {
-  if (location.hash) location.reload();
+  if (new URLSearchParams(location.hash.slice(1)).has("key")) location.reload();
 });

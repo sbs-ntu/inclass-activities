@@ -9,19 +9,30 @@ const decode = (value) => Uint8Array.from(atob(value.replaceAll("-", "+").replac
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sessionKey = "sbs-student-2026-session";
 const draftKey = "sbs-student-2026-notes";
-const scores = JSON.parse(localStorage.getItem(draftKey) || "null") ?? {scores:{},notes:{}};
-let state = JSON.parse(sessionStorage.getItem(sessionKey) || "null") ?? { choices: [], note: "", done:{} };
-const incoming = new URLSearchParams(location.hash.slice(1)).get("key");
-if (incoming) {
-  state.key=incoming;
-  history.replaceState(null,"",location.pathname);
+function readStorage(name, field) {
+  try { return JSON.parse(window[name].getItem(field) || "null"); }
+  catch { return null; }
 }
-const save = () => sessionStorage.setItem(sessionKey, JSON.stringify(state));
+const freshState = () => ({ choices: [], note: "", done: {} });
+const scores = readStorage("localStorage", draftKey) ?? { scores: {}, notes: {} };
+let state = readStorage("sessionStorage", sessionKey) ?? freshState();
+const save = () => {
+  try {
+    sessionStorage.setItem(sessionKey, JSON.stringify(state));
+    return true;
+  } catch { return false; }
+};
+const keyFromHash = () => new URLSearchParams(location.hash.slice(1)).get("key");
+const incoming = keyFromHash();
+if (incoming) {
+  if (state.key && state.key !== incoming) state = freshState();
+  state.key = incoming;
+  if (save()) history.replaceState(null, "", location.pathname + location.search);
+}
 const saveNotes = () => {
   try { localStorage.setItem(draftKey, JSON.stringify(scores)); }
   catch { announce("這個瀏覽器無法保留筆記，請保留本分頁。"); }
 };
-save();
 let channel;
 async function issueLink(publicKey, auth, changed, label) {
   if (state.signature) return;
@@ -78,7 +89,7 @@ async function start() {
           <label>第 ${g.order} 組筆記<textarea class="group-note" data-id="${esc(g.id)}" rows="2" maxlength="500"></textarea></label>
         </fieldset>`).join("")}
       </div>
-      <a class="action" href="#ballot">到投票區</a>
+      <button id="go-to-ballot" type="button">到投票區</button>
     </section>
     <section id="ballot">
       <h2>匿名投票 · ${phase("vote")}</h2><button type="button" id="refresh-status">更新開放狀態</button>
@@ -141,6 +152,10 @@ async function start() {
     updateChoices();
     target.focus();
   };
+  document.querySelector("#go-to-ballot").onclick = () => {
+    document.querySelector("#ballot").scrollIntoView();
+    document.querySelector("#refresh-status").focus({ preventScroll: true });
+  };
   document.querySelector("#refresh-status").onclick=refresh;
   const groupNotes=[...document.querySelectorAll(".group-note")];
   for(const input of groupNotes){
@@ -193,5 +208,22 @@ async function start() {
     }
   };
 }
-function refresh(){start().catch(()=>announce("無法載入。請使用授課團隊提供的完整連結，稍後再試。"));}
+function refresh() {
+  if (!state.key) {
+    app.innerHTML = "<section>請使用課程公告的學生端連結開啟本頁。</section>";
+    return;
+  }
+  start().catch((error) => {
+    if (error.message === "DENIED") {
+      state = freshState();
+      save();
+      app.innerHTML = "<section>這個連結已失效，請向授課團隊確認最新連結。</section>";
+    } else if (app.querySelector("#refresh-status")) {
+      announce("無法更新開放狀態，請稍後再試。");
+    } else {
+      app.innerHTML = "<section>暫時無法載入，請稍後重新整理。</section>";
+    }
+  });
+}
+window.addEventListener("hashchange", () => { if (keyFromHash()) location.reload(); });
 refresh();
