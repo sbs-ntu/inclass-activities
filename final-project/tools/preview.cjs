@@ -14,8 +14,9 @@ require("node:http")
       "/assets/common.js": "assets/common.js",
       "/assets/styles.css": "assets/styles.css",
     };
-    if (Object.hasOwn(files, req.url)) {
-      let file = files[req.url];
+    const pathname = new URL(req.url, "http://127.0.0.1").pathname;
+    if (Object.hasOwn(files, pathname)) {
+      let file = files[pathname];
       res.setHeader(
         "Content-Type",
         { html: "text/html", css: "text/css", js: "text/javascript" }[
