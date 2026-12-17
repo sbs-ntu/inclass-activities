@@ -62,6 +62,7 @@ const { chromium } = require("playwright-core"),
     await click("投票與獎項");
     await p.waitForSelector("blockquote:has-text('<test>')");
     await click("成績總表");
+    assert(await p.locator(".scroll").evaluate(el => !!el.previousElementSibling && el.parentElement.firstElementChild.textContent.includes("本組個人成績調整")));
     await p.locator("summary").last().click();
     await p.locator("details[open] .primary").click();
     await p.waitForSelector('summary:has-text("已確認")');
